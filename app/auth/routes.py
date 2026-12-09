@@ -5,7 +5,9 @@ from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
 from app.models.user import User
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import (
+    UserCreate, UserResponse, UserUpdate, PasswordUpdate
+)
 from app.schemas.token import Token
 from app.auth.security import hash_password, verify_password
 from app.auth.jwt import create_access_token
@@ -59,9 +61,62 @@ def login(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
-    return Token(access_token=create_access_token(user.id))
+    return Token(access_token=create_access_token(user.id, user.token_version))
 
 
 @router.get("/users/me", response_model=UserResponse)
 def read_profile(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.put("/users/me", response_model=UserResponse)
+def update_profile(
+    user_data: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    current_user.username = user_data.username
+    current_user.email = user_data.email
+
+    try:
+        db.commit()
+        db.refresh(current_user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Username or email already exists"
+        )
+
+    return current_user
+
+
+@router.put("/users/me/password")
+def change_password(
+    password_data: PasswordUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if not verify_password(
+        password_data.current_password,
+        current_user.hashed_password
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Current password is incorrect"
+        )
+
+    if password_data.current_password == password_data.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="New password must be different"
+        )
+
+    current_user.hashed_password = hash_password(
+        password_data.new_password
+    )
+
+    current_user.token_version += 1
+    db.commit()
+
+    return {"message": "Password updated successfully"}
