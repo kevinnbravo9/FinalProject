@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 from app.auth.routes import router as auth_router
+from app.operations.routes import router as calculation_router
 
 
 app = FastAPI(title="Final Project Calculator")
 
 app.include_router(auth_router)
+app.include_router(calculation_router)
 
 
 @app.get("/")
