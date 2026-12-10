@@ -84,3 +84,33 @@ def test_database_initialization_can_run_twice(
         assert "calculations" in tables
     finally:
         database.Base.metadata.drop_all(bind=test_engine)
+
+
+def test_database_command_line_initialization(
+    test_engine, monkeypatch
+):
+    import runpy
+    import sys
+
+    monkeypatch.setattr(
+        database, "engine", test_engine
+    )
+
+    monkeypatch.delitem(
+        sys.modules, "app.database_init", raising=False
+    )
+
+    database.Base.metadata.drop_all(bind=test_engine)
+
+    try:
+        runpy.run_module(
+            "app.database_init",
+            run_name="__main__"
+        )
+
+        tables = inspect(test_engine).get_table_names()
+
+        assert "users" in tables
+        assert "calculations" in tables
+    finally:
+        database.Base.metadata.drop_all(bind=test_engine)
