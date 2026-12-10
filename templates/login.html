@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - Calculator{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h2>Login</h2>
+
+    <form id="login-form" method="post">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <p>Don't have an account? <a href="/register">Register</a></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/login.js"></script>
+{% endblock %}
