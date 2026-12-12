@@ -10,10 +10,12 @@ from app.operations.reports import router as report_router
 
 app = FastAPI(title="Final Project Calculator")
 
+# Register the authentication, calculation, and report endpoints.
 app.include_router(auth_router)
 app.include_router(calculation_router)
 app.include_router(report_router)
 
+# Make frontend styles and JavaScript available to the browser.
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 templates = Jinja2Templates(directory="templates")
@@ -45,11 +47,14 @@ def login_page(request: Request):
 
 @app.get("/health")
 def health():
+    """Provide a health endpoint for deployment checks."""
     return {"status": "healthy"}
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request):
+    """Serve the dashboard without allowing browser caching."""
+    # Protected API endpoints verify authentication separately.
     return templates.TemplateResponse(
         request=request,
         name="dashboard.html",

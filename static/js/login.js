@@ -10,6 +10,7 @@ form.addEventListener("submit", async (event) => {
     message.className = "error";
     message.textContent = "";
 
+    // Encode credentials in the format expected by the login API.
     const credentials = new URLSearchParams();
     credentials.append("username", username);
     credentials.append("password", password);
@@ -32,6 +33,7 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
+        // Store the access token for the current browser session.
         sessionStorage.setItem("access_token", data.access_token);
         window.location.href = "/dashboard";
 

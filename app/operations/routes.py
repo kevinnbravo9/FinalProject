@@ -20,11 +20,13 @@ router = APIRouter(
 
 
 def find_calculation(calculation_id, user_id, db):
+    """Find a calculation belonging to the authenticated user."""
     calculation = db.query(Calculation).filter(
         Calculation.id == calculation_id,
         Calculation.user_id == user_id
     ).first()
 
+    # Do not expose calculations belonging to other users.
     if calculation is None:
         raise HTTPException(
             status_code=404,
@@ -35,6 +37,7 @@ def find_calculation(calculation_id, user_id, db):
 
 
 def get_result(operation, operands):
+    """Convert calculation errors into HTTP responses."""
     try:
         return calculate(operation, operands)
     except ValueError as error:
@@ -49,6 +52,7 @@ def browse_calculations(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Browse the current user calculation history."""
     return db.query(Calculation).filter(
         Calculation.user_id == current_user.id
     ).order_by(Calculation.id.desc()).all()
@@ -60,6 +64,7 @@ def read_calculation(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Read one calculation owned by the current user."""
     return find_calculation(
         calculation_id, current_user.id, db
     )
@@ -73,6 +78,7 @@ def add_calculation(
 ):
     result = get_result(data.operation, data.operands)
 
+    # Associate the new calculation with the authenticated user.
     calculation = Calculation(
         user_id=current_user.id,
         operation=data.operation,
@@ -100,6 +106,7 @@ def edit_calculation(
 
     result = get_result(data.operation, data.operands)
 
+    # Update the record only after the new calculation is valid.
     calculation.operation = data.operation
     calculation.operands = data.operands
     calculation.result = result
@@ -120,6 +127,7 @@ def delete_calculation(
         calculation_id, current_user.id, db
     )
 
+    # Remove the calculation after verifying ownership.
     db.delete(calculation)
     db.commit()
 

@@ -3,6 +3,8 @@ from app import models
 
 
 def init_db():
+    """Create tables directly for testing and initialization."""
+    # Normal application startup uses Alembic migrations.
     Base.metadata.create_all(bind=engine)
 
 

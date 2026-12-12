@@ -13,6 +13,7 @@ form.addEventListener("submit", async (event) => {
     message.className = "error";
     message.textContent = "";
 
+    // Validate registration information before calling the API.
     if (username.length < 3) {
         message.textContent = "Username must have at least 3 characters.";
         return;
@@ -29,6 +30,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     try {
+        // Submit the registration information as JSON.
         const response = await fetch("/register", {
             method: "POST",
             headers: {
@@ -50,6 +52,7 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
+        // Redirect the user to login after successful registration.
         window.location.href = "/login";
 
     } catch (error) {

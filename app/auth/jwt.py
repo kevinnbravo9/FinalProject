@@ -4,10 +4,12 @@ from app.core.config import settings
 
 
 def create_access_token(user_id: int, token_version: int) -> str:
+    """Create a signed access token with an expiration time."""
     expiration = datetime.now(timezone.utc) + timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
+    # Include the token version so old tokens can be invalidated.
     payload = {
         "sub": str(user_id),
         "version": token_version,
@@ -22,6 +24,7 @@ def create_access_token(user_id: int, token_version: int) -> str:
 
 
 def decode_access_token(token: str):
+    """Validate a token and return the user ID and token version."""
     try:
         payload = jwt.decode(
             token,
@@ -38,5 +41,6 @@ def decode_access_token(token: str):
 
         return int(user_id), int(version)
 
+    # Reject invalid, expired, or incorrectly formatted tokens.
     except (JWTError, ValueError, TypeError):
         return None

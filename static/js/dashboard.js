@@ -1,12 +1,14 @@
 const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
 
+// Remove the session token and hide protected information.
 function logout() {
     dashboard.hidden = true;
     sessionStorage.removeItem("access_token");
     window.location.replace("/login");
 }
 
+// Verify authentication before displaying the dashboard.
 async function loadDashboard() {
     dashboard.hidden = true;
 
@@ -40,6 +42,7 @@ async function loadDashboard() {
         await loadHistory();
         await loadReport();
 
+        // Keep the dashboard hidden if the session has changed.
         if (sessionStorage.getItem("access_token") !== token) {
             return;
         }
@@ -56,8 +59,10 @@ async function loadDashboard() {
 document.getElementById("logout-button")
     .addEventListener("click", logout);
 
+// Recheck authentication when returning through browser history.
 window.addEventListener("pageshow", loadDashboard);
 
+// Hide dashboard information before leaving the page.
 window.addEventListener("pagehide", () => {
     dashboard.hidden = true;
 });

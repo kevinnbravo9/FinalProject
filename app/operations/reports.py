@@ -17,6 +17,8 @@ def usage_report(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Generate usage statistics from the current user history."""
+    # Include operations that have not been used yet.
     operations = {
         "addition": 0,
         "subtraction": 0,
@@ -26,6 +28,7 @@ def usage_report(
         "modulus": 0
     }
 
+    # Count saved calculations by operation for this user only.
     rows = db.query(
         Calculation.operation,
         func.count(Calculation.id)
@@ -36,6 +39,7 @@ def usage_report(
     for operation, count in rows:
         operations[operation] = count
 
+    # Return no most-used operation when the history is empty.
     total = sum(operations.values())
     most_used = max(operations, key=operations.get) if total else None
 

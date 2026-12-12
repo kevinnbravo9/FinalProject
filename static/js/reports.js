@@ -1,3 +1,4 @@
+// Retrieve usage statistics for the authenticated user.
 async function loadReport() {
     const reportMessage = document.getElementById("report-message");
     const statisticsTable = document.getElementById("operation-statistics");
@@ -27,8 +28,10 @@ async function loadReport() {
         document.getElementById("most-used-operation").textContent =
             report.most_used_operation || "None";
 
+        // Clear the previous statistics before displaying new values.
         statisticsTable.replaceChildren();
 
+        // Display the number of saved calculations for each operation.
         for (const [operation, count] of Object.entries(report.operations)) {
             const row = document.createElement("tr");
 

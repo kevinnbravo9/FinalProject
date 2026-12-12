@@ -1,12 +1,14 @@
 const historyTable = document.getElementById("calculation-history");
 const historyMessage = document.getElementById("history-message");
 
+// Include the access token in protected API requests.
 function authHeaders() {
     return {
         "Authorization": `Bearer ${sessionStorage.getItem("access_token")}`
     };
 }
 
+// Retrieve and display the current user's saved calculations.
 async function loadHistory() {
     historyMessage.textContent = "";
     historyTable.replaceChildren();
@@ -43,6 +45,7 @@ async function loadHistory() {
                 calculation.result
             ];
 
+            // Display values as text instead of raw HTML.
             for (const value of values) {
                 const cell = document.createElement("td");
                 cell.textContent = value;
@@ -80,6 +83,7 @@ async function loadHistory() {
     }
 }
 
+// Retrieve an individual calculation from the API.
 async function getCalculation(id) {
     const response = await fetch(`/calculations/${id}`, {
         headers: authHeaders(),
@@ -98,6 +102,7 @@ async function getCalculation(id) {
     return await response.json();
 }
 
+// Display the details of a selected calculation.
 async function viewCalculation(id) {
     try {
         const calculation = await getCalculation(id);
@@ -126,6 +131,7 @@ async function editCalculation(id) {
             return;
         }
 
+        // Populate the existing form with the selected calculation.
         editingId = calculation.id;
 
         document.getElementById("operation").value =
@@ -152,6 +158,7 @@ async function editCalculation(id) {
     }
 }
 
+// Request confirmation before permanently deleting a record.
 async function deleteCalculation(id) {
     if (!window.confirm("Delete this calculation?")) {
         return;
@@ -178,6 +185,7 @@ async function deleteCalculation(id) {
 
         document.getElementById("calculation-details").textContent = "";
 
+        // Refresh the history and report after deletion.
         await loadHistory();
         await loadReport();
 

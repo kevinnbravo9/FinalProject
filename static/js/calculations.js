@@ -2,6 +2,7 @@ const calculationForm = document.getElementById("calculation-form");
 const calculationMessage = document.getElementById("calculation-message");
 const resultDisplay = document.getElementById("result");
 
+// Track whether the form is creating or editing a calculation.
 let editingId = null;
 
 calculationForm.addEventListener("submit", async (event) => {
@@ -15,6 +16,7 @@ calculationForm.addEventListener("submit", async (event) => {
     calculationMessage.textContent = "";
     resultDisplay.textContent = "";
 
+    // Validate the operands before sending the request.
     if (firstValue === "" || secondValue === "") {
         calculationMessage.textContent = "Both numbers are required.";
         return;
@@ -33,6 +35,7 @@ calculationForm.addEventListener("submit", async (event) => {
         return;
     }
 
+    // Select the correct endpoint for adding or editing.
     const isEditing = editingId !== null;
     const url = isEditing
         ? `/calculations/${editingId}`
@@ -74,6 +77,7 @@ calculationForm.addEventListener("submit", async (event) => {
             ? "Calculation updated successfully."
             : "Calculation saved successfully.";
 
+        // Refresh the history and statistics after saving.
         await loadHistory();
         await loadReport();
 
@@ -82,6 +86,7 @@ calculationForm.addEventListener("submit", async (event) => {
     }
 });
 
+// Return the form to its normal calculation mode.
 function resetCalculationForm() {
     editingId = null;
     calculationForm.reset();

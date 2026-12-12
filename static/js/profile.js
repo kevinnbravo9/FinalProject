@@ -4,6 +4,7 @@ const profileMessage = document.getElementById("profile-message");
 const passwordForm = document.getElementById("password-form");
 const passwordMessage = document.getElementById("password-message");
 
+// Display the authenticated user's profile information.
 function displayProfile(user) {
     document.getElementById("profile-username").value = user.username;
     document.getElementById("profile-email").value = user.email;
@@ -21,6 +22,7 @@ profileForm.addEventListener("submit", async (event) => {
     profileMessage.className = "error";
     profileMessage.textContent = "";
 
+    // Validate profile information before submitting it.
     if (username.length < 3) {
         profileMessage.textContent =
             "Username must have at least 3 characters.";
@@ -52,6 +54,7 @@ profileForm.addEventListener("submit", async (event) => {
             return;
         }
 
+        // Display the updated information returned by the API.
         displayProfile(data);
 
         profileMessage.className = "success";
@@ -77,6 +80,7 @@ passwordForm.addEventListener("submit", async (event) => {
     passwordMessage.className = "error";
     passwordMessage.textContent = "";
 
+    // Validate the new password and confirmation before submission.
     if (newPassword.length < 8) {
         passwordMessage.textContent =
             "Password must have at least 8 characters.";
@@ -122,6 +126,7 @@ passwordForm.addEventListener("submit", async (event) => {
             return;
         }
 
+        // Clear the old session after a successful password change.
         passwordForm.reset();
         sessionStorage.removeItem("access_token");
         dashboard.hidden = true;

@@ -23,6 +23,7 @@ router = APIRouter(tags=["Authentication"])
     status_code=status.HTTP_201_CREATED
 )
 def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    """Register a new user with a securely hashed password."""
     user = User(
         username=user_data.username,
         email=user_data.email,
@@ -34,6 +35,7 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(user)
     except IntegrityError:
+        # Roll back the transaction if a unique constraint fails.
         db.rollback()
         raise HTTPException(
             status_code=409,
@@ -48,10 +50,12 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
+    """Authenticate the user and issue an access token."""
     user = db.query(User).filter(
         User.username == form_data.username
     ).first()
 
+    # Return the same error for an unknown user or incorrect password.
     if not user or not verify_password(
         form_data.password, user.hashed_password
     ):
@@ -75,6 +79,7 @@ def update_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Update the authenticated user profile."""
     current_user.username = user_data.username
     current_user.email = user_data.email
 
@@ -82,6 +87,7 @@ def update_profile(
         db.commit()
         db.refresh(current_user)
     except IntegrityError:
+        # Roll back the transaction if a unique constraint fails.
         db.rollback()
         raise HTTPException(
             status_code=409,
@@ -97,6 +103,7 @@ def change_password(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """Change the password after verifying the current password."""
     if not verify_password(
         password_data.current_password,
         current_user.hashed_password
@@ -116,6 +123,7 @@ def change_password(
         password_data.new_password
     )
 
+    # Invalidate previously issued access tokens.
     current_user.token_version += 1
     db.commit()
 
