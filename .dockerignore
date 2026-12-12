@@ -9,3 +9,7 @@ htmlcov
 .DS_Store
 test-results
 playwright-report
+
+# Environment files
+.env.*
+!.env.example
