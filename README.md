@@ -130,6 +130,7 @@ history rather than deleted calculations.
 | FastAPI | Web application and REST API |
 | PostgreSQL 15 | Database management |
 | SQLAlchemy | Object-relational mapping |
+| Alembic | Database schema migrations |
 | Pydantic | Data validation and configuration |
 | Jinja2 | HTML templates |
 | HTML | Web page structure |
@@ -197,6 +198,13 @@ FinalProject/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── migrations/
+│   ├── versions/
+│   │   └── f5c70a771e48_create_users_and_calculations_tables.py
+│   ├── env.py
+│   ├── README
+│   └── script.py.mako
+├── alembic.ini
 ├── .env.example
 ├── .gitignore
 ├── .dockerignore
@@ -324,6 +332,9 @@ The example configuration uses the following database names:
 Docker Compose is the recommended method for running
 the complete application.
 
+The web container automatically applies Alembic migrations
+before starting the FastAPI application.
+
 Build and start the services:
 
 ```bash
@@ -399,10 +410,12 @@ Install the dependencies:
 pip install -r requirements.txt
 ```
 
-Initialize the database tables:
+Wait until PostgreSQL is healthy.
+
+Apply database migrations:
 
 ```bash
-python -m app.database_init
+alembic upgrade head
 ```
 
 Start the application:
@@ -421,6 +434,90 @@ The local application uses port 8015, while the Docker Compose
 web service uses port 8016.
 
 PostgreSQL is available on host port 5435.
+
+
+## Database Migrations
+
+Alembic manages changes to the PostgreSQL database schema.
+The initial migration creates the users and calculations
+tables with their indexes, constraints, and relationships.
+
+The initial revision is `f5c70a771e48`.
+
+### Apply Migrations
+
+With PostgreSQL running and the virtual environment
+activated, apply migrations:
+
+    alembic upgrade head
+
+Check the current revision and schema consistency:
+
+    alembic current
+    alembic check
+
+### Create a New Migration
+
+After modifying the SQLAlchemy models, generate a migration:
+
+    alembic revision --autogenerate -m "Describe database changes"
+
+Review the generated file in migrations/versions before
+applying it with:
+
+    alembic upgrade head
+
+These are examples for future schema changes.
+No additional migration is required for the current project.
+
+### Reverse a Migration
+
+On a disposable testing database, reverse the latest migration:
+
+    alembic downgrade -1
+
+Reapply the migration:
+
+    alembic upgrade head
+
+Downgrading may remove tables, columns, or saved data.
+Always review migrations and back up important data.
+
+### Existing Databases
+
+For a database created before Alembic was introduced,
+back up the database and verify that its schema matches
+the initial migration.
+
+Only when the existing schema matches, register the revision:
+
+    alembic stamp f5c70a771e48
+
+This records the revision without recreating existing tables.
+Do not stamp an empty or incompatible database.
+
+### Docker and Automated Migration Testing
+
+Docker automatically applies migrations before starting
+Uvicorn.
+
+Check the migration revision inside Docker:
+
+    docker compose exec -T web alembic current
+
+Check schema consistency:
+
+    docker compose exec -T web alembic check
+
+GitHub Actions verifies migration upgrades, schema consistency,
+downgrades, and re-upgrades before running application tests.
+
+The initial migration was also verified against a fresh
+PostgreSQL database containing no existing user or calculation
+records.
+
+The database initialization helper remains available for
+automated testing.
 
 ## API Endpoints
 
@@ -849,12 +946,14 @@ The pipeline performs the following steps:
 2. Configure Python 3.14.
 3. Start a PostgreSQL testing service.
 4. Install project dependencies.
-5. Run unit and integration tests with coverage.
-6. Install Playwright and Chromium dependencies.
-7. Run end-to-end browser tests.
-8. Build the production Docker image.
-9. Authenticate with Docker Hub.
-10. Publish the Docker image.
+5. Apply and verify Alembic migrations.
+6. Test migration downgrade and re-upgrade.
+7. Run unit and integration tests with coverage.
+8. Install Playwright and Chromium dependencies.
+9. Run end-to-end browser tests.
+10. Configure Docker Buildx.
+11. Authenticate with Docker Hub.
+12. Build and publish the Docker image.
 
 The Docker publishing job runs only after the testing
 job succeeds and only for pushes to the main branch.
@@ -997,9 +1096,6 @@ and demonstration. A public production deployment would
 require additional measures such as HTTPS, rate limiting,
 and production infrastructure configuration.
 
-The database initialization process creates missing
-tables but does not provide automatic schema migrations.
-
 The production image uses the shared requirements file,
 which includes development and testing dependencies.
 
@@ -1019,6 +1115,9 @@ profile management, and usage statistics.
 
 Automated testing helped verify the functionality,
 security, and reliability of the application.
+
+Alembic helped me understand how database schema changes
+can be managed through version-controlled migrations.
 
 Docker and GitHub Actions made it possible to automate
 the testing, building, and publishing process.
