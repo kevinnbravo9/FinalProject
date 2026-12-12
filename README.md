@@ -756,11 +756,13 @@ end-to-end browser tests.
 
 | Test Category | Passing Tests |
 |---------------|---------------|
-| Unit and integration tests | 207 |
+| Unit tests | 102 |
+| Integration tests | 119 |
+| Unit and integration tests | 221 |
 | Playwright E2E tests | 47 |
-| Total automated tests | 254 |
+| Total automated tests | 268 |
 
-Backend statement coverage: 100%.
+Backend statement coverage: 100% (298 of 298 statements).
 
 The backend coverage result applies to the Python application
 code and does not represent JavaScript code coverage.
@@ -768,6 +770,11 @@ code and does not represent JavaScript code coverage.
 ### Unit Testing
 
 Unit tests cover:
+
+- Password change logic, including incorrect current passwords,
+  password reuse, secure hashing, and token version updates.
+- Usage report generation, including empty history, individual
+  operations, multiple operations, and tied operation counts.
 
 - All six calculator operations
 - Mathematical edge cases
