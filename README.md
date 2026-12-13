@@ -938,35 +938,52 @@ because they use the same testing database.
 
 ## CI/CD Pipeline
 
-GitHub Actions is used to automate testing and Docker
-image publishing.
+GitHub Actions is used to automate testing, security
+scanning, and Docker image publishing.
 
-The workflow is located at:
+The workflow is located at .github/workflows/ci.yml.
 
-```text
-.github/workflows/ci.yml
-```
+The pipeline is divided into three jobs.
 
-The pipeline performs the following steps:
+### 1. Tests
 
-1. Checkout the GitHub repository.
-2. Configure Python 3.14.
-3. Start a PostgreSQL testing service.
-4. Install project dependencies.
-5. Apply and verify Alembic migrations.
-6. Test migration downgrade and re-upgrade.
-7. Run unit and integration tests with coverage.
-8. Install Playwright and Chromium dependencies.
-9. Run end-to-end browser tests.
-10. Configure Docker Buildx.
-11. Authenticate with Docker Hub.
-12. Build and publish the Docker image.
+- Checkout the GitHub repository.
+- Configure Python 3.14.
+- Start a PostgreSQL testing service.
+- Install project dependencies.
+- Apply and verify Alembic migrations.
+- Test migration downgrade and re-upgrade.
+- Run unit and integration tests with coverage.
+- Install Playwright and Chromium dependencies.
+- Run end-to-end browser tests.
 
-The Docker publishing job runs only after the testing
-job succeeds and only for pushes to the main branch.
+### 2. Security
 
-Pull requests run the automated tests without publishing
-a Docker image.
+The security job runs after all automated tests pass.
+
+- Build the Docker image for security scanning.
+- Scan the image using Trivy.
+- Check for HIGH and CRITICAL vulnerabilities.
+- Fail the job if vulnerabilities with available fixes
+  are detected at these severity levels.
+
+Vulnerabilities without available fixes are ignored
+by the configured scan. A successful scan does not
+guarantee that the application is free of vulnerabilities.
+
+### 3. Deploy
+
+The deployment job runs only after the testing and
+security jobs succeed.
+
+- Configure Docker Buildx.
+- Authenticate with Docker Hub.
+- Build the production Docker image.
+- Publish the latest and Git commit SHA image tags.
+
+The deployment job only runs for pushes to the main
+branch. Pull requests run automated tests and security
+scanning without publishing a Docker image.
 
 Docker Hub authentication uses the following GitHub secrets:
 
@@ -1109,6 +1126,31 @@ which includes development and testing dependencies.
 A Playwright-related pytest deprecation warning was
 observed during browser testing. The browser tests
 completed successfully despite the warning.
+
+## Project Reflection
+
+Working on this final project helped me better understand how the
+backend, frontend, database, and automated tests work together in
+a complete web application. Instead of implementing only one
+advanced feature, I decided to implement all three to apply more
+of the concepts learned throughout the semester.
+
+One of the biggest challenges was making sure that the application
+worked correctly in different environments, especially when running
+the Playwright tests and configuring Docker. I also learned how
+important it is to test invalid inputs and unauthorized requests
+instead of only testing successful scenarios.
+
+Implementing Alembic helped me understand how database changes can
+be managed without losing existing data. Working with GitHub Actions
+also helped me understand the importance of automated testing and
+deployment.
+
+If I continued developing this application, I would improve the
+user interface and explore additional security measures. Overall,
+this project helped me connect the different topics covered in
+class and better understand the process of developing, testing,
+and deploying a complete application.
 
 ## Conclusion
 
