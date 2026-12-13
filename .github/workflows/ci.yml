@@ -69,9 +69,35 @@ jobs:
         run: |
           pytest tests/e2e -v
 
-  docker:
-    name: Build and Push Docker Image
+  security:
+    name: Security
     needs: tests
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image for security scanning
+        run: docker build -t finalproject:test .
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: "finalproject:test"
+          scanners: "vuln"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+  deploy:
+    name: Deploy
+    needs: security
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
